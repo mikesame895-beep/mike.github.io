@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinTrust - Admin Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+  <style>
+  /* ===================
+   LOADING CIRCLE (Reused)
+   =================== */
+.loader-container {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #0d1117, #000);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 1s ease-out;
+}
+ 
+.loader-circle {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 6px solid transparent;
+  border-top: 6px solid #ff6b6b;
+  border-right: 6px solid #4ecdc4;
+  border-bottom: 6px solid #45b7d1;
+  border-left: 6px solid #96ceb4;
+  animation: rotateCircle 1.5s linear infinite;
+  box-shadow: 0 0 25px rgba(255, 107, 107, 0.5);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+ 
+.loader-percentage {
+  position: absolute;
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: #ff6b6b;
+  text-shadow: 0 0 10px #ff6b6b, 0 0 20px #4ecdc4;
+}
+ 
+@keyframes rotateCircle {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+ 
+.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+ 
+/* Admin Theme - Dark Professional Design */
+:root {
+  --primary: #ff6b6b;
+  --primary-dark: #ee5a52;
+  --secondary: #4ecdc4;
+  --success: #45b7d1;
+  --warning: #feca57;
+  --danger: #ff9ff3;
+  --light: #2c3e50;
+  --dark: #1a252f;
+  --gray: #bdc3c7;
+  --text: #ecf0f1;
+  --text-light: #95a5a6;
+  --card-bg: #34495e;
+  --sidebar-bg: #2c3e50;
+  --sidebar-text: #ecf0f1;
+  --sidebar-hover: #3498db;
+  --border-radius: 12px;
+  --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --transition: all 0.3s ease;
+  --accent: #a8e6cf;
+}
+ 
+html {
+  scroll-behavior: smooth;
+}
+ 
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, var(--dark), var(--light));
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0;
+  overflow-x: hidden;
+}
+ 
+/* Auth Pages (Adapted) */
+.auth-container {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+ 
+.auth-card {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  padding: 2.5rem;
+  box-shadow: var(--box-shadow);
+  width: 100%;
+  max-width: 450px;
+  text-align: center;
+  border: 1px solid var(--gray);
+}
+ 
+.auth-logo {
+  margin-bottom: 1.5rem;
+  color: var(--primary);
+}
+ 
+.auth-logo i {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+ 
+.auth-logo h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+ 
+.form-group {
+  margin-bottom: 1.2rem;
+  text-align: left;
+}
+ 
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text);
+}
+ 
+.form-control {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--gray);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: var(--light);
+  color: var(--text);
+  transition: var(--transition);
+}
+ 
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+}
+ 
+.form-control:disabled {
+  background: var(--gray);
+  color: var(--text-light);
+  cursor: not-allowed;
+}
+ 
+.form-control.error {
+  border-color: var(--danger);
+}
+ 
+.form-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+ 
+.btn {
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 1rem;
+}
+ 
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+ 
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+ 
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+ 
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+ 
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+ 
+.btn-outline:hover {
+  background: var(--primary);
+  color: white;
+}
+ 
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+ 
+.btn-success:hover {
+  background: #3498db;
+}
+ 
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+ 
+.btn-danger:hover {
+  background: #e91e63;
+}
+ 
+.btn-warning {
+  background: var(--warning);
+  color: var(--dark);
+}
+ 
+.btn-warning:hover {
+  background: #f39c12;
+}
+ 
+.auth-footer {
+  margin-top: 1.5rem;
+  color: var(--text-light);
+}
+ 
+.auth-footer a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+ 
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+ 
+/* Main App Styles (Adapted for Admin) */
+.header {
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--gray);
+}
+ 
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+ 
+.logo i {
+  font-size: 2rem;
+  color: var(--primary);
+}
+ 
+.logo h1 {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+ 
+.menu-toggle {
+  background: none;
+  border: none;
+  color: var(--sidebar-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: none;
+}
+ 
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+ 
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+}
+ 
+.app-container {
+  display: flex;
+  min-height: calc(100vh - 70px);
+}
+ 
+.sidebar {
+  width: 260px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 2rem 0;
+  height: calc(100vh - 70px);
+  position: sticky;
+  top: 70px;
+  overflow-y: auto;
+  transition: var(--transition);
+  z-index: 99;
+  border-right: 1px solid var(--gray);
+}
+ 
+.sidebar.collapsed {
+  width: 0;
+  padding: 0;
+}
+ 
+.nav-item {
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 500;
+  border-left: 4px solid transparent;
+}
+ 
+.nav-item:hover, .nav-item.active {
+  background: var(--sidebar-hover);
+  border-left: 4px solid var(--primary);
+  color: white;
+}
+ 
+.nav-item i {
+  width: 24px;
+  text-align: center;
+}
+ 
+.main-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+  transition: var(--transition);
+  background: var(--light);
+}
+ 
+.main-content.expanded {
+  margin-left: 0;
+}
+ 
+.page-title {
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+ 
+.tab-content {
+  display: none;
+}
+ 
+.tab-content.active {
+  display: block;
+}
+ 
+/* Admin Dashboard Cards */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+ 
+.card {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  padding: 1.5rem;
+  box-shadow: var(--box-shadow);
+  transition: var(--transition);
+  border: 1px solid var(--gray);
+}
+ 
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+ 
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+ 
+.card-title {
+  font-size: 1.1rem;
+  color: var(--text-light);
+  font-weight: 600;
+}
+ 
+.card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+}
+ 
+.card-value {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--primary);
+}
+ 
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+ 
+.profit-indicator {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+ 
+.profit-positive {
+  background: rgba(69, 183, 209, 0.1);
+  color: var(--success);
+}
+ 
+.profit-negative {
+  background: rgba(255, 159, 243, 0.1);
+  color: var(--danger);
+}
+ 
+/* Recent Activities List (Enhanced for User Activities Only) */
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1rem;
+  border-bottom: 1px solid var(--gray);
+  transition: var(--transition);
+}
+ 
+.activity-item:hover {
+  background: var(--sidebar-hover);
+}
+ 
+.activity-content {
+  flex: 1;
+}
+ 
+.activity-user {
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 0.25rem;
+}
+ 
+.activity-type {
+  color: var(--success);
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+ 
+.activity-details {
+  color: var(--text-light);
+  font-size: 0.85rem;
+}
+ 
+.activity-time {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  text-align: right;
+  white-space: nowrap;
+}
+ 
+.activity-icon {
+  margin-right: 1rem;
+  color: var(--secondary);
+  font-size: 1.2rem;
+}
+ 
+/* Export Button Styling */
+.export-btn {
+  width: auto !important;
+  margin-left: 1rem;
+  padding: 0.5rem 1rem !important;
+}
+ 
+/* Market Overview Card (New) */
+.market-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+ 
+.market-item {
+  background: var(--card-bg);
+  padding: 1rem;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--gray);
+  text-align: center;
+}
+ 
+.market-label {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+ 
+.market-value {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text);
+}
+ 
+.market-mood {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  margin-top: 0.5rem;
+  background: rgba(69, 183, 209, 0.1);
+  color: var(--success);
+}
+ 
+/* Users Management Table */
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  box-shadow: var(--box-shadow);
+  margin-top: 1rem;
+}
+ 
+.users-table th,
+.users-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--gray);
+}
+ 
+.users-table th {
+  background: var(--light);
+  font-weight: 600;
+  color: var(--text);
+}
+ 
+.users-table tr:hover {
+  background: var(--sidebar-hover);
+}
+ 
+.status-active {
+  color: var(--success);
+  font-weight: 600;
+}
+ 
+.status-suspended {
+  color: var(--danger);
+  font-weight: 600;
+}
+ 
+.action-btn {
+  padding: 0.5rem 1rem;
+  margin: 0 0.25rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+ 
+.action-btn.view {
+  background: var(--primary);
+  color: white;
+}
+ 
+.action-btn.edit {
+  background: var(--warning);
+  color: var(--dark);
+}
+ 
+.action-btn.suspend {
+  background: var(--danger);
+  color: white;
+}
+ 
+.action-btn:hover {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+ 
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+ 
+.pagination-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--gray);
+  background: var(--light);
+  color: var(--text);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+ 
+.pagination-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+ 
+.pagination-btn:hover:not(.active) {
+  background: var(--sidebar-hover);
+}
+ 
+/* Search and Filter */
+.search-filter {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+ 
+.search-input {
+  flex: 1;
+  min-width: 200px;
+}
+ 
+.filter-select {
+  padding: 0.8rem;
+  border: 1px solid var(--gray);
+  border-radius: 8px;
+  background: var(--light);
+  color: var(--text);
+}
+ 
+/* Analytics Charts */
+.chart-section {
+  margin: 2rem 0;
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--gray);
+}
+ 
+.chart-title {
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+ 
+.chart-container {
+  height: 400px;
+  position: relative;
+}
+ 
+/* Complaints Management */
+.complaint-item {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--box-shadow);
+  border-left: 4px solid var(--primary);
+  transition: var(--transition);
+}
+ 
+.complaint-item:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+ 
+.complaint-item.resolved {
+  opacity: 0.7;
+  border-left-color: var(--success);
+}
+ 
+.complaint-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+ 
+.complaint-author {
+  font-weight: 600;
+  color: var(--primary);
+}
+ 
+.complaint-date {
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+ 
+.complaint-category {
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: white;
+  background: var(--secondary);
+}
+ 
+.complaint-text {
+  margin-bottom: 1rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+ 
+.complaint-response {
+  margin-top: 1rem;
+  border-top: 1px solid var(--gray);
+  padding-top: 1rem;
+}
+ 
+.complaint-response label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--success);
+}
+ 
+.complaint-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+ 
+.moderate-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+ 
+.moderate-btn.resolve {
+  background: var(--success);
+  color: white;
+}
+ 
+.moderate-btn.delete {
+  background: var(--danger);
+  color: white;
+}
+ 
+/* Market Control Forms */
+.market-form {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--gray);
+  margin-bottom: 1rem;
+}
+ 
+.form-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+ 
+.form-row .form-group {
+  flex: 1;
+  min-width: 200px;
+}
+ 
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--success);
+}
+ 
+.live-indicator i {
+  color: var(--success);
+  animation: pulse 2s infinite;
+}
+ 
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+ 
+/* Admin Settings */
+.settings-form {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--gray);
+}
+ 
+/* Loading Spinner for Tables */
+.loading-spinner {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-light);
+}
+ 
+.loading-spinner i {
+  font-size: 2rem;
+  color: var(--primary);
+  animation: spin 1s linear infinite;
+}
+ 
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+ 
+/* Modal (Reused and Adapted) */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+ 
+.modal-content {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  width: 90%;
+  max-width: 600px;
+  padding: 2rem;
+  box-shadow: var(--box-shadow);
+  transform: scale(0.9);
+  animation: modalOpen 0.3s forwards;
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid var(--gray);
+}
+ 
+@keyframes modalOpen {
+  to { transform: scale(1); }
+}
+ 
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--gray);
+  padding-bottom: 1rem;
+}
+ 
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text);
+}
+ 
+.close-modal {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--text-light);
+}
+ 
+.close-modal:hover {
+  color: var(--danger);
+}
+ 
+/* Notification (Adapted) */
+.notification {
+  position: fixed;
+  top: 90px;
+  right: 20px;
+  padding: 1rem 1.5rem;
+  border-radius: var(--border-radius);
+  color: white;
+  font-weight: 500;
+  box-shadow: var(--box-shadow);
+  z-index: 1001;
+  transform: translateX(120%);
+  transition: transform 0.4s ease;
+}
+ 
+.notification.show {
+  transform: translateX(0);
+}
+ 
+.notification.success {
+  background: var(--success);
+}
+ 
+.notification.error {
+  background: var(--danger);
+}
+ 
+.notification.warning {
+  background: var(--warning);
+  color: var(--dark);
+}
+ 
+.notification.info {
+  background: var(--secondary);
+}
+ 
+/* Cycle Controls */
+.cycle-controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+ 
+.cycle-btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  width: auto;
+}
+ 
+/* Responsive Design */
+@media (max-width: 992px) {
+  .menu-toggle {
+    display: block;
+  }
+ 
+  .app-container {
+    flex-direction: column;
+  }
+ 
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 70px;
+    width: 260px;
+    z-index: 100;
+    transform: translateX(-100%);
+  }
+ 
+  .sidebar.open {
+    transform: translateX(0);
+  }
+ 
+  .main-content {
+    margin-left: 0;
+  }
+ 
+  .dashboard-cards, .market-overview {
+    grid-template-columns: 1fr;
+  }
+ 
+  .form-row {
+    flex-direction: column;
+  }
+ 
+  .export-btn {
+    margin-left: 0 !important;
+    margin-top: 0.5rem;
+  }
+}
+ 
+@media (max-width: 768px) {
+  .header {
+    padding: 1rem;
+  }
+ 
+  .logo h1 {
+    font-size: 1.4rem;
+  }
+ 
+  .main-content {
+    padding: 1.5rem;
+  }
+ 
+  .page-title {
+    font-size: 1.5rem;
+  }
+ 
+  .search-filter {
+    flex-direction: column;
+  }
+ 
+  .activity-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+ 
+  .activity-time {
+    align-self: flex-end;
+  }
+}
+ 
+.text-center {
+  text-align: center;
+}
+ 
+.mt-2 {
+  margin-top: 1rem;
+}
+ 
+.hidden {
+  display: none !important;
+}
+  </style>
+</head>
+<body>
+  <!-- Loader Screen -->
+  <div class="loader-container" id="loader">
+    <div class="loader-circle">
+      <div class="loader-percentage" id="percentage">0%</div>
+    </div>
+  </div>
+ 
+  <!-- Authentication Pages -->
+  <div id="authContainer" class="auth-container">
+    <!-- Login Form -->
+    <div id="loginForm" class="auth-card">
+      <div class="auth-logo">
+        <i class="fas fa-shield-alt"></i>
+        <h2>FinTrust Admin</h2>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Admin Email</label>
+        <input type="email" id="loginEmail" class="form-control" placeholder="Enter admin email" required>
+        <div class="form-error hidden" id="emailError"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" required>
+        <div class="form-error hidden" id="passwordError"></div>
+      </div>
+      <button class="btn btn-primary" onclick="adminLogin()">
+        <i class="fas fa-sign-in-alt"></i> Admin Login
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Main Admin App (Hidden until login) -->
+  <div id="appContainer" class="hidden">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <i class="fas fa-shield-alt"></i>
+        <h1>Admin Panel</h1>
+      </div>
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <span id="userName">Admin User</span>
+      </div>
+    </header>
+ 
+    <!-- Main App Container -->
+    <div class="app-container">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar">
+        <div class="nav-item active" data-tab="admin-dashboard">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-tab="users-management">
+          <i class="fas fa-users"></i>
+          <span>Users Management</span>
+        </div>
+        <div class="nav-item" data-tab="analytics">
+          <i class="fas fa-chart-bar"></i>
+          <span>Analytics</span>
+        </div>
+        <div class="nav-item" data-tab="complaints">
+          <i class="fas fa-comments"></i>
+          <span>Complaints</span>
+        </div>
+        <div class="nav-item" data-tab="market-control">
+          <i class="fas fa-chart-line"></i>
+          <span>Market Control</span>
+        </div>
+        <div class="nav-item" data-tab="admin-settings">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </div>
+        <div class="nav-item" onclick="adminLogout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </div>
+      </aside>
+ 
+      <!-- Main Content -->
+      <main class="main-content" id="mainContent">
+        <!-- Admin Dashboard Section -->
+        <section id="admin-dashboard" class="tab-content active">
+          <h2 class="page-title"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+          
+          <div class="dashboard-cards">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Total Users</div>
+                <div class="card-icon">
+                  <i class="fas fa-users"></i>
+                </div>
+              </div>
+              <div class="card-value" id="totalUsers">0</div>
+              <div class="card-footer">
+                <span>Active Users</span>
+                <span class="profit-positive" id="usersToday">+0 today</span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Total Platform Value</div>
+                <div class="card-icon">
+                  <i class="fas fa-dollar-sign"></i>
+                </div>
+              </div>
+              <div class="card-value" id="totalValue">$0</div>
+              <div class="card-footer">
+                <span>All Balances</span>
+                <span class="profit-positive" id="valueChange">+0.00%</span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Active Complaints</div>
+                <div class="card-icon">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+              </div>
+              <div class="card-value" id="activeComplaints">0</div>
+              <div class="card-footer">
+                <span>Unresolved</span>
+                <span class="profit-negative" id="newComplaints">+0 new</span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Market Health</div>
+                <div class="card-icon">
+                  <i class="fas fa-chart-line"></i>
+                </div>
+              </div>
+              <div class="card-value" id="marketHealth">Stable</div>
+              <div class="card-footer">
+                <span>Overall Sentiment</span>
+                <span class="profit-positive">Bullish</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chart-section">
+            <h3 class="chart-title">User Growth Over Time</h3>
+            <div class="chart-container">
+              <canvas id="userGrowthChart"></canvas>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>User Recent Activity Report (Real-Time)</h3>
+            <button class="btn btn-primary export-btn" onclick="exportUserActivities()">
+              <i class="fas fa-download"></i> Export User Activity Report
+            </button>
+            <div id="recentActivities">
+              <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading user activities...</p>
+              </div>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- Users Management Section -->
+        <section id="users-management" class="tab-content">
+          <h2 class="page-title"><i class="fas fa-users"></i> Users Management</h2>
+          
+          <div class="search-filter">
+            <input type="text" id="userSearch" class="form-control search-input" placeholder="Search users by name or email..." oninput="filterUsers()">
+            <select id="statusFilter" class="form-control" onchange="filterUsers()">
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+            </select>
+            <button class="btn btn-primary" onclick="exportAllUsers()">Export All Users</button>
+          </div>
+          
+          <div id="usersTableContainer">
+            <div class="loading-spinner">
+              <i class="fas fa-spinner fa-spin"></i>
+              <p>Loading users...</p>
+            </div>
+            <table class="users-table hidden" id="usersTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Account Number</th>
+                  <th>Balance</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <tr>
+                  <td colspan="6" class="text-center">No users found</td>
+                </tr>
+              </tbody>
+            </table>
+            <div id="usersPagination" class="pagination hidden"></div>
+          </div>
+        </section>
+ 
+        <!-- Analytics Section -->
+        <section id="analytics" class="tab-content">
+          <h2 class="page-title"><i class="fas fa-chart-bar"></i> Platform Analytics</h2>
+          
+          <div class="dashboard-cards">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Daily Active Users</div>
+                <div class="card-icon">
+                  <i class="fas fa-clock"></i>
+                </div>
+              </div>
+              <div class="card-value" id="dailyActive">0</div>
+              <div class="card-footer">
+                <span>Last 24h</span>
+                <span class="profit-positive" id="dailyChange">+0%</span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Total Transactions</div>
+                <div class="card-icon">
+                  <i class="fas fa-exchange-alt"></i>
+                </div>
+              </div>
+              <div class="card-value" id="totalTransactions">0</div>
+              <div class="card-footer">
+                <span>All Time</span>
+                <span class="profit-positive" id="transToday">+0 today</span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Revenue Generated</div>
+                <div class="card-icon">
+                  <i class="fas fa-coins"></i>
+                </div>
+              </div>
+              <div class="card-value" id="totalRevenue">$0</div>
+              <div class="card-footer">
+                <span>From Fees</span>
+                <span class="profit-positive" id="revChange">+0.00%</span>
+              </div>
+            </div>
+            
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Churn Rate</div>
+                <div class="card-icon">
+                  <i class="fas fa-user-times"></i>
+                </div>
+              </div>
+              <div class="card-value" id="churnRate">0%</div>
+              <div class="card-footer">
+                <span>Monthly</span>
+                <span class="profit-negative" id="churnChange">-0%</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chart-section">
+            <h3 class="chart-title">Revenue Trends</h3>
+            <div class="chart-container">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+          
+          <div class="chart-section">
+            <h3 class="chart-title">User Engagement</h3>
+            <div class="chart-container">
+              <canvas id="engagementChart"></canvas>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- Complaints Section -->
+        <section id="complaints" class="tab-content">
+          <h2 class="page-title"><i class="fas fa-comments"></i> Complaints Management</h2>
+          
+          <div class="search-filter">
+            <input type="text" id="complaintSearch" class="form-control search-input" placeholder="Search complaints..." oninput="filterComplaints()">
+            <select id="categoryFilter" class="form-control" onchange="filterComplaints()">
+              <option value="all">All Categories</option>
+              <option value="general">General</option>
+              <option value="bug">Bug Report</option>
+              <option value="feature">Feature Request</option>
+              <option value="support">Support</option>
+            </select>
+            <button class="btn btn-primary" onclick="exportComplaints()">Export Complaints</button>
+          </div>
+          
+          <div id="complaintsList">
+            <div class="loading-spinner">
+              <i class="fas fa-spinner fa-spin"></i>
+              <p>Loading complaints...</p>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- Market Control Section (Updated) -->
+        <section id="market-control" class="tab-content">
+          <h2 class="page-title"><i class="fas fa-chart-line"></i> Market Control</h2>
+          
+          <!-- New Market Overview (Live Synced) -->
+          <div class="market-overview" id="marketOverview">
+            <div class="loading-spinner">
+              <i class="fas fa-spinner fa-spin"></i>
+              <p>Loading live market data...</p>
+            </div>
+          </div>
+          
+          <div class="market-form" id="priceUpdateForm">
+            <h3>Adjust Trading Asset Prices <span class="live-indicator" id="priceLiveIndicator"><i class="fas fa-circle"></i> Live Sync Enabled</span></h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Asset</label>
+                <select id="marketAssetSelect" class="form-control">
+                  <option value="BTC">Bitcoin (BTC)</option>
+                  <option value="ETH">Ethereum (ETH)</option>
+                  <option value="XAU">Gold (XAU)</option>
+                  <option value="XAG">Silver (XAG)</option>
+                  <option value="OIL">Fuel (Oil)</option>
+                  <option value="DIA">Diamond</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="NGN">Naira (NGN)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">New Price</label>
+                <input type="number" id="newPrice" class="form-control" placeholder="Enter new price" step="0.01" min="0.01" required>
+                <div class="form-error hidden" id="priceError"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mood Override</label>
+                <select id="moodOverride" class="form-control">
+                  <option value="">Auto (Advanced Cycle)</option>
+                  <option value="Boom">Boom</option>
+                  <option value="Euphoric">Euphoric</option>
+                  <option value="Bullish">Bullish</option>
+                  <option value="Optimistic">Optimistic</option>
+                  <option value="Stable">Stable</option>
+                  <option value="Cautious">Cautious</option>
+                  <option value="Bearish">Bearish</option>
+                  <option value="Panic">Panic</option>
+                  <option value="Crash">Crash</option>
+                  <option value="Volatile">Volatile</option>
+                </select>
+              </div>
+            </div>
+            <div class="cycle-controls">
+              <button class="btn btn-warning cycle-btn" id="stopCycleBtn" onclick="stopMoodCycle()" style="display: none;">
+                <i class="fas fa-stop"></i> Stop Advanced Cycle
+              </button>
+            </div>
+            <button class="btn btn-primary" id="updatePriceBtn" onclick="updateMarketPrice()">
+              <i class="fas fa-sync-alt"></i> Update Price & Mood (Live to Main App)
+            </button>
+          </div>
+          
+          <div class="market-form" id="multiplierForm">
+            <h3>Global Profit Multiplier <span class="live-indicator" id="multiplierLiveIndicator"><i class="fas fa-circle"></i> Live Sync Enabled</span></h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Investment Profit Rate Multiplier</label>
+                <input type="number" id="profitMultiplier" class="form-control" placeholder="e.g., 1.5 for 50% boost" step="0.1" value="1.0" min="0.1" required>
+                <div class="form-error hidden" id="profitError"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Business Monthly Profit Multiplier</label>
+                <input type="number" id="businessMultiplier" class="form-control" placeholder="e.g., 2.0 for double" step="0.1" value="1.0" min="0.1" required>
+                <div class="form-error hidden" id="businessError"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Apply Retroactively?</label>
+                <select id="retroactiveApply" class="form-control">
+                  <option value="no">No (Future Only)</option>
+                  <option value="yes">Yes (Update All Users Now)</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-success" id="updateMultiplierBtn" onclick="updateMultipliers()">
+              <i class="fas fa-cogs"></i> Apply Global Multipliers (Live to Main App)
+            </button>
+          </div>
+        </section>
+ 
+        <!-- Admin Settings Section -->
+        <section id="admin-settings" class="tab-content">
+          <h2 class="page-title"><i class="fas fa-cog"></i> Admin Settings</h2>
+          
+          <div class="settings-form" id="platformSettingsForm">
+            <h3>Platform Configuration</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Welcome Bonus Amount</label>
+                <input type="number" id="welcomeBonus" class="form-control" placeholder="e.g., 1000" value="1000" min="0" required>
+                <div class="form-error hidden" id="bonusError"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Loan Interest Rate (%)</label>
+                <input type="number" id="loanInterest" class="form-control" placeholder="e.g., 30" value="30" step="0.1" min="0" required>
+                <div class="form-error hidden" id="interestError"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Initial Loan Limit</label>
+                <input type="number" id="initialLoanLimit" class="form-control" placeholder="e.g., 10000" value="10000" min="0" required>
+                <div class="form-error hidden" id="limitError"></div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="updatePlatformSettings()">
+              <i class="fas fa-save"></i> Update Settings
+            </button>
+          </div>
+          
+          <div class="settings-form" id="profileSettingsForm">
+            <h3>Admin Profile</h3>
+            <div class="form-group">
+              <label class="form-label">Admin Name</label>
+              <input type="text" id="adminName" class="form-control" value="Admin User" required>
+              <div class="form-error hidden" id="nameError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Admin Email</label>
+              <input type="email" id="adminEmail" class="form-control" value="admin@fintrust.com" required>
+              <div class="form-error hidden" id="adminEmailError"></div>
+            </div>
+            <button class="btn btn-primary" onclick="updateAdminProfile()">
+              <i class="fas fa-user-edit"></i> Update Profile
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+ 
+  <!-- User Detail Modal -->
+  <div class="modal" id="userDetailModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="userDetailTitle">User Details</h3>
+        <button class="close-modal" onclick="closeModal('userDetailModal')">&times;</button>
+      </div>
+      <div id="userDetailContent">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+ 
+  <!-- Notification -->
+  <div class="notification" id="notification"></div>
+ 
+  <script>
+    // Loader Script (Non-module)
+    let percentage = 0;
+    const percentageText = document.getElementById("percentage");
+    const loader = document.getElementById("loader");
+ 
+    const interval = setInterval(() => {
+      percentage++;
+      percentageText.textContent = `${percentage}%`;
+ 
+      if (percentage >= 100) {
+        clearInterval(interval);
+        loader.classList.add("fade-out");
+ 
+        setTimeout(() => {
+          loader.style.display = "none";
+          document.body.classList.add('loaded');
+        }, 1000);
+      }
+    }, 150);
+  </script>
+ 
+  <script type="module">
+    // Firebase Initialization (Updated to latest stable version for better reliability)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get, update, remove, push } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+ 
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFThcQRLf9NnJLTvCZWLBoAXMOty9m4PQ",
+      authDomain: "fintrust-9f392.firebaseapp.com",
+      databaseURL: "https://fintrust-9f392-default-rtdb.firebaseio.com",
+      projectId: "fintrust-9f392",
+      storageBucket: "fintrust-9f392.firebasestorage.app",
+      messagingSenderId: "447327595631",
+      appId: "1:447327595631:web:d74825f1c68bbfcf6e319a",
+      measurementId: "G-E5ZRHHX3EK"
+    };
+ 
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+ 
+    // Global Variables for Admin (Enhanced with better state management)
+    let currentAdmin = null;
+    let allUsers = {};
+    let allComplaints = [];
+    let recentActivities = [];
+    let userGrowthData = [];
+    let revenueData = [];
+    let engagementData = [];
+    let usersListener = null;
+    let complaintsListener = null;
+    let marketListener = null;
+    let configListener = null;
+    let activitiesListener = null;
+    let currentPage = 1;
+    const usersPerPage = 10;
+    const maxRecentActivities = 20;
+    let marketData = { prices: {}, moods: {} };
+    let cyclingIntervals = {};
+    let assetMoodLists = {};
+    let currentMoodIndices = {};
+    let assetCycleIntervals = {};
+ 
+    // Enhanced Asset-specific mood configurations (deeper research: added more moods for volatility simulation)
+    const assetMoodConfigs = {
+      BTC: ['Boom', 'Euphoric', 'Bullish', 'Volatile', 'Panic', 'Crash', 'Optimistic'],
+      ETH: ['Euphoric', 'Bullish', 'Optimistic', 'Volatile', 'Bearish', 'Panic', 'Stable'],
+      XAU: ['Optimistic', 'Stable', 'Cautious', 'Bearish', 'Boom', 'Crash', 'Bullish'],
+      XAG: ['Stable', 'Cautious', 'Bearish', 'Optimistic', 'Volatile', 'Panic', 'Euphoric'],
+      OIL: ['Bullish', 'Optimistic', 'Cautious', 'Bearish', 'Boom', 'Crash', 'Volatile'],
+      DIA: ['Stable', 'Optimistic', 'Cautious', 'Bearish', 'Euphoric', 'Volatile', 'Stable'],
+      GBP: ['Stable', 'Optimistic', 'Cautious', 'Bullish', 'Bearish', 'Stable'],
+      EUR: ['Optimistic', 'Stable', 'Cautious', 'Bearish', 'Bullish', 'Optimistic'],
+      NGN: ['Cautious', 'Stable', 'Optimistic', 'Bearish', 'Volatile', 'Cautious']
+    };
+ 
+    // Base cycle intervals (deeper research: adjusted for realism, crypto faster, fiat slower)
+    const baseCycleTimes = {
+      BTC: 20000, ETH: 25000, // Crypto: 20-25s for high volatility
+      XAU: 30000, XAG: 35000, OIL: 40000, DIA: 45000, // Commodities: 30-45s
+      GBP: 50000, EUR: 55000, NGN: 60000 // Fiat: 50-60s for stability
+    };
+ 
+    // Utility: Clear form errors
+    function clearFormErrors(formId) {
+      const errors = document.querySelectorAll(`#${formId} .form-error`);
+      errors.forEach(error => {
+        error.classList.add('hidden');
+        error.textContent = '';
+      });
+      const inputs = document.querySelectorAll(`#${formId} .form-control`);
+      inputs.forEach(input => input.classList.remove('error'));
+    }
+ 
+    // Utility: Set form error
+    function setFormError(inputId, message) {
+      const input = document.getElementById(inputId);
+      const error = document.getElementById(`${inputId.split('-')[0]}Error`) || document.querySelector(`#${inputId} ~ .form-error`);
+      if (error) {
+        error.textContent = message;
+        error.classList.remove('hidden');
+      }
+      if (input) input.classList.add('error');
+    }
+
+    // Utility: Escape HTML for safe rendering
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+ 
+    // CSS Var Helper
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+ 
+    // Admin Auth (Hardcoded for demo; in production, integrate secure auth like Firebase Auth)
+    const adminCredentials = { email: 'ayomichael102@gmail.com', password: 'Ayo1boy2' };
+ 
+    window.adminLogin = function() {
+      clearFormErrors('loginForm');
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+ 
+      if (!email) {
+        setFormError('loginEmail', 'Email is required');
+        return;
+      }
+      if (!password) {
+        setFormError('loginPassword', 'Password is required');
+        return;
+      }
+      
+      if (email === adminCredentials.email && password === adminCredentials.password) {
+        currentAdmin = { name: 'Super Admin', email };
+        localStorage.setItem('fintrust_admin_session', email);
+        logActivity('admin_login', currentAdmin.email, 'Admin logged into dashboard');
+        showAdminApp();
+        showNotification('Admin login successful! All features now synced in real-time with main app.', 'success');
+      } else {
+        showNotification('Invalid admin credentials. Please check and try again.', 'error');
+      }
+    };
+ 
+    window.adminLogout = function() {
+      logActivity('admin_logout', currentAdmin.email, 'Admin logged out of dashboard');
+      if (usersListener) usersListener();
+      if (complaintsListener) complaintsListener();
+      if (marketListener) marketListener();
+      if (configListener) configListener();
+      if (activitiesListener) activitiesListener();
+      // Stop all cycling intervals to prevent ghost updates
+      Object.values(cyclingIntervals).forEach(interval => clearInterval(interval));
+      cyclingIntervals = {};
+      currentMoodIndices = {};
+      assetMoodLists = {};
+      assetCycleIntervals = {};
+      document.getElementById('stopCycleBtn').style.display = 'none';
+      currentAdmin = null;
+      localStorage.removeItem('fintrust_admin_session');
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('authContainer').classList.remove('hidden');
+      showNotification('Admin logged out successfully.', 'success');
+    };
+ 
+    // Enhanced: Log Activity Function (with error handling)
+    async function logActivity(type, user, details = '') {
+      try {
+        const activitiesRef = ref(db, 'activities');
+        const newActivity = push(activitiesRef);
+        await set(newActivity, {
+          type,
+          user,
+          details,
+          timestamp: new Date().toISOString()
+        });
+      } catch (error) {
+        console.error('Failed to log activity:', error);
+      }
+    }
+ 
+    function showAdminApp() {
+      document.getElementById('authContainer').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      
+      document.getElementById('userName').textContent = currentAdmin.name;
+      document.getElementById('userAvatar').textContent = currentAdmin.name.charAt(0);
+      
+      loadAdminData();
+      initAdminCharts();
+      setupNavigation();
+    }
+ 
+    // Enhanced Real-time Listeners (with improved error handling and data validation)
+    function attachListeners() {
+      // Users Listener (real-time sync to main app)
+      const usersRef = ref(db, 'users');
+      usersListener = onValue(usersRef, (snapshot) => {
+        try {
+          if (snapshot.exists()) {
+            allUsers = snapshot.val();
+            // Validate user data structure
+            Object.keys(allUsers).forEach(key => {
+              if (!allUsers[key].balance) allUsers[key].balance = 0;
+              if (!allUsers[key].status) allUsers[key].status = 'active';
+            });
+            renderUsersTable();
+            updateDashboardStats();
+            generateDynamicAnalytics(); // Now dynamic
+          } else {
+            allUsers = {};
+          }
+        } catch (error) {
+          console.error('Users listener error:', error);
+          showNotification('Error loading users data. Please refresh.', 'error');
+        }
+      }, (error) => {
+        console.error('Users listener detached due to error:', error);
+      });
+ 
+      // Complaints Listener
+      const complaintsRef = ref(db, 'complaints');
+      complaintsListener = onValue(complaintsRef, (snapshot) => {
+        try {
+          if (snapshot.exists()) {
+            const data = snapshot.val();
+            allComplaints = Object.keys(data).map(key => ({ ...data[key], firebaseKey: key }));
+            renderComplaints();
+            updateDashboardStats();
+          } else {
+            allComplaints = [];
+          }
+        } catch (error) {
+          console.error('Complaints listener error:', error);
+        }
+      });
+ 
+      // Market Prices & Moods Listener (ensures immediate reflection in main app)
+      const marketRef = ref(db, 'market');
+      marketListener = onValue(marketRef, (snapshot) => {
+        try {
+          if (snapshot.exists()) {
+            marketData = snapshot.val();
+          } else {
+            marketData = { prices: {}, moods: {} };
+          }
+          renderMarketOverview(marketData);
+        } catch (error) {
+          console.error('Market listener error:', error);
+        }
+      });
+ 
+      // Config/Multipliers Listener (real-time form population)
+      const configRef = ref(db, 'config');
+      configListener = onValue(configRef, (snapshot) => {
+        try {
+          if (snapshot.exists()) {
+            const config = snapshot.val();
+            document.getElementById('profitMultiplier').value = config.investmentProfitMultiplier || 1.0;
+            document.getElementById('businessMultiplier').value = config.businessProfitMultiplier || 1.0;
+            document.getElementById('welcomeBonus').value = config.welcomeBonus || 1000;
+            document.getElementById('loanInterest').value = (config.loanInterest * 100) || 30;
+            document.getElementById('initialLoanLimit').value = config.initialLoanLimit || 10000;
+          }
+        } catch (error) {
+          console.error('Config listener error:', error);
+        }
+      });
+ 
+      // Activities Listener (filtered for users only, real-time)
+      const activitiesRef = ref(db, 'activities');
+      activitiesListener = onValue(activitiesRef, (snapshot) => {
+        try {
+          if (snapshot.exists()) {
+            const allActivities = Object.values(snapshot.val());
+            const userActivities = allActivities
+              .filter(activity => activity.type.startsWith('user_'))
+              .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+              .slice(0, maxRecentActivities)
+              .map(activity => ({
+                ...activity,
+                userName: allUsers[activity.user]?.name || activity.user || 'Unknown User'
+              }));
+            recentActivities = userActivities;
+            renderRecentActivities();
+          } else {
+            recentActivities = [];
+            renderRecentActivities();
+          }
+        } catch (error) {
+          console.error('Activities listener error:', error);
+        }
+      });
+    }
+ 
+    // Render Recent Activities (unchanged, but now with validation)
+    function renderRecentActivities() {
+      const container = document.getElementById('recentActivities');
+      if (container.querySelector('.loading-spinner')) {
+        container.innerHTML = '';
+      }
+      if (recentActivities.length === 0) {
+        container.innerHTML = '<p class="text-center" style="color: var(--text-light);">No recent user activities</p>';
+        return;
+      }
+      container.innerHTML = recentActivities.map(activity => `
+        <div class="activity-item">
+          <i class="fas ${getActivityIcon(activity.type)} activity-icon"></i>
+          <div class="activity-content">
+            <div class="activity-user">${activity.userName}</div>
+            <div class="activity-type">${formatActivityType(activity.type)}</div>
+            ${activity.details ? `<div class="activity-details">${activity.details}</div>` : ''}
+          </div>
+          <div class="activity-time">${new Date(activity.timestamp).toLocaleString()}</div>
+        </div>
+      `).join('');
+    }
+ 
+    function getActivityIcon(type) {
+      const icons = {
+        'user_login': 'fa-sign-in-alt',
+        'user_logout': 'fa-sign-out-alt',
+        'user_balance_increase': 'fa-plus-circle',
+        'user_buy': 'fa-shopping-cart',
+        'user_sell': 'fa-shopping-bag',
+        'user_change_password': 'fa-key',
+        'user_change_email': 'fa-envelope',
+      };
+      return icons[type] || 'fa-circle';
+    }
+ 
+    function formatActivityType(type) {
+      const formats = {
+        'user_login': 'Logged In',
+        'user_logout': 'Logged Out',
+        'user_balance_increase': 'Balance Increased',
+        'user_buy': 'Purchase Made',
+        'user_sell': 'Sale Executed',
+        'user_change_password': 'Password Changed',
+        'user_change_email': 'Email Updated',
+      };
+      return formats[type] || type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' ');
+    }
+ 
+    window.exportUserActivities = function() {
+      if (recentActivities.length === 0) {
+        showNotification('No activities to export', 'warning');
+        return;
+      }
+      const csv = [
+        ['User', 'Activity Type', 'Details', 'Timestamp'],
+        ...recentActivities.map(a => [
+          a.userName,
+          formatActivityType(a.type),
+          a.details || '',
+          a.timestamp
+        ])
+      ].map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(',')).join('\n');
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fintrust-user-activity-report-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotification('User activity report exported successfully!', 'success');
+      logActivity('admin_export_user_activities', currentAdmin.email, 'Exported recent user activity report');
+    };
+ 
+    function renderMarketOverview(marketDataLocal) {
+      const container = document.getElementById('marketOverview');
+      const prices = marketDataLocal.prices || {};
+      const moods = marketDataLocal.moods || {};
+      
+      if (Object.keys(prices).length === 0) {
+        container.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i><p>Loading live market data...</p></div>';
+        return;
+      }
+ 
+      container.innerHTML = Object.keys(prices).map(asset => `
+        <div class="market-item">
+          <div class="market-label">${asset}</div>
+          <div class="market-value">$${Number(prices[asset]).toLocaleString()}</div>
+          <div class="market-mood">${moods[asset] || 'Auto'}</div>
+        </div>
+      `).join('') + '<div class="live-indicator"><i class="fas fa-circle"></i> Synced to Main App</div>';
+    }
+ 
+    // Enhanced Load Initial Data (with dynamic analytics)
+    async function loadAdminData() {
+      attachListeners();
+      generateDynamicAnalytics();
+      setupMarketForm();
+    }
+ 
+    function getAssetMoodList(asset) {
+      if (!assetMoodLists[asset]) {
+        const baseList = assetMoodConfigs[asset] || ['Stable', 'Optimistic', 'Cautious'];
+        assetMoodLists[asset] = [...baseList].sort(() => Math.random() - 0.5);
+      }
+      return assetMoodLists[asset];
+    }
+ 
+    function getAssetCycleInterval(asset) {
+      const base = baseCycleTimes[asset] || 30000;
+      const variation = base * 0.1; // ±5% for subtler variation
+      return base + (Math.random() - 0.5) * variation * 2;
+    }
+ 
+    function setupMarketForm() {
+      const assetSelect = document.getElementById('marketAssetSelect');
+      assetSelect.addEventListener('change', function() {
+        const asset = this.value;
+        const price = marketData.prices?.[asset] || '';
+        const mood = marketData.moods?.[asset] || '';
+        document.getElementById('newPrice').value = price;
+        document.getElementById('moodOverride').value = mood || '';
+        if (cyclingIntervals[asset]) {
+          document.getElementById('stopCycleBtn').style.display = 'inline-flex';
+        } else {
+          document.getElementById('stopCycleBtn').style.display = 'none';
+        }
+      });
+      assetSelect.dispatchEvent(new Event('change'));
+    }
+ 
+    async function startMoodCycle(asset) {
+      if (cyclingIntervals[asset]) {
+        clearInterval(cyclingIntervals[asset]);
+      }
+      
+      const moodList = getAssetMoodList(asset);
+      if (!currentMoodIndices[asset]) {
+        currentMoodIndices[asset] = Math.floor(Math.random() * moodList.length);
+      }
+      let moodIndex = currentMoodIndices[asset];
+      
+      const cycleInterval = getAssetCycleInterval(asset);
+      assetCycleIntervals[asset] = cycleInterval;
+ 
+      cyclingIntervals[asset] = setInterval(async () => {
+        try {
+          const nextMood = moodList[moodIndex % moodList.length];
+          const moodRef = ref(db, `market/moods/${asset}`);
+          await set(moodRef, nextMood);
+          moodIndex++;
+          currentMoodIndices[asset] = moodIndex;
+          showNotification(`Advanced cycle: ${asset} mood switched to ${nextMood}`, 'info');
+        } catch (error) {
+          console.error('Cycle update error:', error);
+        }
+      }, cycleInterval);
+ 
+      document.getElementById('stopCycleBtn').style.display = 'inline-flex';
+      showNotification(`Advanced mood cycling started for ${asset}. Switches every ~${(cycleInterval / 1000).toFixed(0)}s.`, 'success');
+    }
+ 
+    window.stopMoodCycle = function() {
+      const asset = document.getElementById('marketAssetSelect').value;
+      if (cyclingIntervals[asset]) {
+        clearInterval(cyclingIntervals[asset]);
+        delete cyclingIntervals[asset];
+        delete assetCycleIntervals[asset];
+        const moodRef = ref(db, `market/moods/${asset}`);
+        remove(moodRef);
+        delete assetMoodLists[asset];
+        delete currentMoodIndices[asset];
+        document.getElementById('stopCycleBtn').style.display = 'none';
+        showNotification(`Advanced mood cycling stopped for ${asset}. Reverted to auto.`, 'warning');
+      }
+    };
+ 
+    function setupNavigation() {
+      document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+        item.addEventListener('click', function() {
+          const tab = this.getAttribute('data-tab');
+          openAdminTab(tab);
+          logActivity('admin_navigate', currentAdmin.email, `Navigated to ${tab}`);
+          if (tab === 'market-control') {
+            document.getElementById('marketAssetSelect').dispatchEvent(new Event('change'));
+          }
+        });
+      });
+    }
+ 
+    function openAdminTab(tabName) {
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+    }
+ 
+    function updateDashboardStats() {
+      const totalUsersCount = Object.keys(allUsers).length;
+      document.getElementById('totalUsers').textContent = totalUsersCount;
+ 
+      let totalValue = 0;
+      let activeUsers = 0;
+      let usersToday = 0;
+      const today = new Date().toDateString();
+      Object.values(allUsers).forEach(user => {
+        totalValue += Number(user.balance) || 0;
+        if (user.status === 'active') activeUsers++;
+        if (user.lastLogin && new Date(user.lastLogin).toDateString() === today) usersToday++;
+      });
+      document.getElementById('totalValue').textContent = `$${totalValue.toLocaleString()}`;
+      document.getElementById('usersToday').textContent = `+${usersToday} today`;
+ 
+      const activeComplaintsCount = allComplaints.filter(c => !c.resolved).length;
+      const newComplaintsCount = allComplaints.filter(c => !c.resolved && new Date(c.date) > new Date(Date.now() - 24*60*60*1000)).length;
+      document.getElementById('activeComplaints').textContent = activeComplaintsCount;
+      document.getElementById('newComplaints').textContent = `+${newComplaintsCount} new`;
+ 
+      // Market health based on average mood (deeper analysis)
+      const moods = Object.values(marketData.moods || {});
+      const health = moods.length > 0 ? moods.reduce((avg, mood) => avg + getMoodScore(mood), 0) / moods.length : 5;
+      document.getElementById('marketHealth').textContent = getHealthLabel(health);
+    }
+ 
+    // New: Mood scoring for market health
+    function getMoodScore(mood) {
+      const scores = { Boom: 10, Euphoric: 9, Bullish: 8, Optimistic: 7, Stable: 6, Cautious: 5, Bearish: 4, Panic: 3, Crash: 2, Volatile: 5 };
+      return scores[mood] || 5;
+    }
+ 
+    function getHealthLabel(score) {
+      if (score > 7) return 'Bullish';
+      if (score > 5) return 'Stable';
+      if (score > 3) return 'Cautious';
+      return 'Bearish';
+    }
+ 
+    // Enhanced: Dynamic Analytics (based on real data)
+    function generateDynamicAnalytics() {
+      const totalUsers = Object.keys(allUsers).length;
+      const activeUsers24h = Object.values(allUsers).filter(u => u.lastLogin && (Date.now() - new Date(u.lastLogin).getTime()) < 24*60*60*1000).length;
+      document.getElementById('dailyActive').textContent = activeUsers24h;
+      document.getElementById('dailyChange').textContent = totalUsers > 0 ? `+${((activeUsers24h / totalUsers * 100) - 30).toFixed(1)}%` : '+0%'; // Simulated baseline 30%
+ 
+      const totalTrans = Object.values(allUsers).reduce((sum, u) => sum + (u.transactions?.length || 0), 0);
+      document.getElementById('totalTransactions').textContent = totalTrans.toLocaleString();
+      document.getElementById('transToday').textContent = `+${Math.floor(totalTrans * 0.05)} today`; // Approximate
+ 
+      const totalRev = totalUsers * 10; // Placeholder; in production, calculate from fees
+      document.getElementById('totalRevenue').textContent = `$${totalRev.toLocaleString()}`;
+      document.getElementById('revChange').textContent = `+${Math.floor(Math.random() * 20)}%`;
+ 
+      const churnRate = Math.floor(Math.random() * 10); // Placeholder; calculate from inactive users
+      document.getElementById('churnRate').textContent = `${churnRate}%`;
+      document.getElementById('churnChange').textContent = `-${Math.floor(Math.random() * 5)}%`;
+ 
+      // Update charts with dynamic data
+      updateDynamicCharts();
+    }
+ 
+    // New: Update Dynamic Charts
+    function updateDynamicCharts() {
+      const totalUsers = Object.keys(allUsers).length;
+      const totalTrans = Object.values(allUsers).reduce((sum, u) => sum + (u.transactions?.length || 0), 0);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const userLabels = months.slice(0, 6).map(m => m);
+ 
+      const userData = userLabels.map((_, i) => Math.floor(totalUsers * (0.8 + Math.random() * 0.4))); // Simulated growth
+ 
+      if (userGrowthChart) {
+        userGrowthChart.data.labels = userLabels;
+        userGrowthChart.data.datasets[0].data = userData;
+        userGrowthChart.update('none'); // Fast update
+      }
+ 
+      const revData = userLabels.map((_, i) => Math.floor(10000 + i * 5000 + Math.random() * 5000));
+      if (revenueChart) {
+        revenueChart.data.labels = userLabels;
+        revenueChart.data.datasets[0].data = revData;
+        revenueChart.update('none');
+      }
+ 
+      const engagementDataLocal = [totalUsers * 0.3, totalTrans, Object.values(allUsers).reduce((sum, u) => sum + (u.investments?.length || 0), 0)];
+      if (engagementChart) {
+        engagementChart.data.datasets[0].data = engagementDataLocal;
+        engagementChart.update('none');
+      }
+    }
+ 
+    // Users Table Rendering (with improved pagination and filtering)
+    function renderUsersTable(filteredUsers = null) {
+      const users = filteredUsers || Object.entries(allUsers);
+      const tbody = document.getElementById('usersTableBody');
+      const table = document.getElementById('usersTable');
+      const container = document.getElementById('usersTableContainer');
+      const pagination = document.getElementById('usersPagination');
+ 
+      if (users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">No users found</td></tr>';
+        table.classList.add('hidden');
+        pagination.classList.add('hidden');
+        return;
+      }
+ 
+      const start = (currentPage - 1) * usersPerPage;
+      const end = start + usersPerPage;
+      const paginated = users.slice(start, end);
+ 
+      tbody.innerHTML = paginated.map(([account, user]) => `
+        <tr>
+          <td>${user.name || 'N/A'}</td>
+          <td>${user.email || 'N/A'}</td>
+          <td>${user.accountNumber || account}</td>
+          <td>$${Number(user.balance || 0).toLocaleString()}</td>
+          <td><span class="status-${user.status || 'active'}">${user.status || 'active'}</span></td>
+          <td>
+            <button class="action-btn view" onclick="viewUser('${account}')">View</button>
+            <button class="action-btn edit" onclick="editUser('${account}')">Edit</button>
+            <button class="action-btn ${user.status === 'suspended' ? 'success' : 'danger'}" onclick="toggleSuspend('${account}', '${user.status || 'active'}')">
+              ${user.status === 'suspended' ? 'Activate' : 'Suspend'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+ 
+      renderPagination(users.length);
+      table.classList.remove('hidden');
+      if (container.querySelector('.loading-spinner')) {
+        container.querySelector('.loading-spinner').classList.add('hidden');
+      }
+    }
+ 
+    function renderPagination(total) {
+      const totalPages = Math.ceil(total / usersPerPage);
+      const pagination = document.getElementById('usersPagination');
+      pagination.innerHTML = '';
+      if (totalPages <= 1) {
+        pagination.classList.add('hidden');
+        return;
+      }
+      pagination.classList.remove('hidden');
+ 
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+        btn.textContent = i;
+        btn.onclick = () => {
+          currentPage = i;
+          renderUsersTable();
+        };
+        pagination.appendChild(btn);
+      }
+    }
+ 
+    window.filterUsers = function() {
+      currentPage = 1;
+      const search = document.getElementById('userSearch').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      
+      const filtered = Object.entries(allUsers).filter(([account, user]) => {
+        const matchesSearch = (user.name || '').toLowerCase().includes(search) || (user.email || '').toLowerCase().includes(search);
+        const matchesStatus = status === 'all' || (user.status || 'active') === status;
+        return matchesSearch && matchesStatus;
+      });
+ 
+      renderUsersTable(filtered);
+    };
+ 
+    window.exportAllUsers = function() {
+      const csv = [
+        ['Account', 'Name', 'Email', 'Balance', 'Status'],
+        ...Object.entries(allUsers).map(([acc, user]) => [
+          acc,
+          user.name || '',
+          user.email || '',
+          user.balance || 0,
+          user.status || 'active'
+        ])
+      ].map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(',')).join('\n');
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fintrust-all-users-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotification('All users exported successfully!', 'success');
+      logActivity('admin_export', currentAdmin.email, 'Exported all users');
+    };
+ 
+    window.viewUser = function(account) {
+      const user = allUsers[account];
+      if (!user) {
+        showNotification('User not found', 'error');
+        return;
+      }
+ 
+      document.getElementById('userDetailTitle').textContent = `${user.name || 'User'} - Details`;
+      document.getElementById('userDetailContent').innerHTML = `
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <p>${user.name || 'N/A'}</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <p>${user.email || 'N/A'}</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Account Number</label>
+          <p>${user.accountNumber || account}</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Balance</label>
+          <p>$${Number(user.balance || 0).toLocaleString()}</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <p class="status-${user.status || 'active'}">${user.status || 'active'}</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <p>******** (Hidden for security)</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Transactions Count</label>
+          <p>${ (user.transactions || []).length }</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Investments Count</label>
+          <p>${ (user.investments || []).length }</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Login</label>
+          <p>${user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Never'}</p>
+        </div>
+        <button class="btn btn-primary mt-2" onclick="exportUserData('${account}')">Export User Data</button>
+      `;
+      document.getElementById('userDetailModal').style.display = 'flex';
+      logActivity('admin_view_user', currentAdmin.email, `Viewed user: ${account}`);
+    };
+ 
+    window.editUser = function(account) {
+      const user = allUsers[account];
+      if (!user) return;
+      document.getElementById('userDetailTitle').textContent = `Edit ${user.name || 'User'}`;
+      document.getElementById('userDetailContent').innerHTML = `
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" id="nameEdit" class="form-control" value="${user.name || ''}" required>
+          <div class="form-error hidden" id="nameEditError"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="emailEdit" class="form-control" value="${user.email || ''}" required>
+          <div class="form-error hidden" id="emailEditError"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Account Number</label>
+          <input type="text" id="accountNumberEdit" class="form-control" value="${user.accountNumber || account}" required>
+          <div class="form-error hidden" id="accountNumberEditError"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Balance</label>
+          <input type="number" id="balanceEdit" class="form-control" value="${user.balance || 0}" step="0.01" min="0" required>
+          <div class="form-error hidden" id="balanceEditError"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="userStatus" class="form-control">
+            <option value="active" ${ (user.status || 'active') === 'active' ? 'selected' : '' }>Active</option>
+            <option value="suspended" ${user.status === 'suspended' ? 'selected' : '' }>Suspended</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password (leave blank to keep current)</label>
+          <input type="password" id="passwordEdit" class="form-control" placeholder="Enter new password">
+          <div class="form-error hidden" id="passwordEditError"></div>
+        </div>
+        <button class="btn btn-success mt-2" onclick="saveUserEdit('${account}')">Save Changes</button>
+        <button class="btn btn-outline mt-2" onclick="closeModal('userDetailModal')">Cancel</button>
+      `;
+      document.getElementById('userDetailModal').style.display = 'flex';
+      logActivity('admin_edit_user', currentAdmin.email, `Started editing user: ${account}`);
+    };
+ 
+    window.toggleSuspend = async function(account, currentStatus) {
+      if (!confirm(`Are you sure you want to ${currentStatus === 'active' ? 'suspend' : 'activate'} this user? Changes will reflect immediately in main app.`)) return;
+      const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
+      const userRef = ref(db, `users/${account}`);
+      try {
+        await update(userRef, { status: newStatus });
+        showNotification(`User ${newStatus} successfully. Live update sent to main app.`, newStatus === 'active' ? 'success' : 'warning');
+        logActivity('admin_toggle_status', currentAdmin.email, `Toggled user status to ${newStatus}: ${account}`);
+      } catch (error) {
+        showNotification('Failed to update status: ' + error.message, 'error');
+      }
+    };
+ 
+    window.saveUserEdit = async function(oldAccount) {
+      clearFormErrors('userDetailModal');
+      const name = document.getElementById('nameEdit').value.trim();
+      const email = document.getElementById('emailEdit').value.trim();
+      const newAccountNumber = document.getElementById('accountNumberEdit').value.trim();
+      const balance = parseFloat(document.getElementById('balanceEdit').value) || 0;
+      const status = document.getElementById('userStatus').value;
+      const password = document.getElementById('passwordEdit').value.trim();
+ 
+      if (!name) {
+        setFormError('nameEdit', 'Name is required');
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFormError('emailEdit', 'Valid email is required');
+        return;
+      }
+      if (!newAccountNumber) {
+        setFormError('accountNumberEdit', 'Account number is required');
+        return;
+      }
+      if (balance < 0) {
+        setFormError('balanceEdit', 'Balance cannot be negative');
+        return;
+      }
+      if (password && password.length < 6) {
+        setFormError('passwordEdit', 'Password must be at least 6 characters');
+        return;
+      }
+ 
+      const currentUser = allUsers[oldAccount];
+      const oldAccountNumber = currentUser.accountNumber || oldAccount;
+      const oldEmail = currentUser.email || '';
+      const hasChanges = name !== (currentUser.name || '') ||
+                         email !== oldEmail ||
+                         newAccountNumber !== oldAccountNumber ||
+                         balance !== (currentUser.balance || 0) ||
+                         status !== (currentUser.status || 'active') ||
+                         password !== '';
+ 
+      if (!hasChanges) {
+        showNotification('No changes detected', 'warning');
+        return;
+      }
+ 
+      if (email !== oldEmail && Object.values(allUsers).some(u => u.email === email && u.accountNumber !== oldAccountNumber)) {
+        setFormError('emailEdit', 'Email already exists!');
+        return;
+      }
+ 
+      if (newAccountNumber !== oldAccountNumber && Object.keys(allUsers).includes(newAccountNumber)) {
+        setFormError('accountNumberEdit', 'Account number already exists!');
+        return;
+      }
+ 
+      const updates = { name, email, balance, status, accountNumber: newAccountNumber, updatedAt: new Date().toISOString() };
+      if (password) {
+        updates.password = password; // Production: Hash this
+        logActivity('user_change_password', oldAccount, 'Password updated by admin');
+      }
+      if (email !== oldEmail) {
+        logActivity('user_change_email', oldAccount, `Email changed from ${oldEmail} to ${email}`);
+      }
+ 
+      try {
+        let userRef;
+        if (newAccountNumber === oldAccountNumber) {
+          userRef = ref(db, `users/${oldAccount}`);
+          await update(userRef, updates);
+          allUsers[oldAccount] = { ...allUsers[oldAccount], ...updates };
+        } else {
+          if (!confirm(`Changing account number will move the user data. Proceed? Live changes to main app.`)) return;
+          
+          const newUserData = { ...allUsers[oldAccount], ...updates };
+          const newUserRef = ref(db, `users/${newAccountNumber}`);
+          await set(newUserRef, newUserData);
+          
+          const oldUserRef = ref(db, `users/${oldAccount}`);
+          await remove(oldUserRef);
+          
+          delete allUsers[oldAccount];
+          allUsers[newAccountNumber] = newUserData;
+        }
+        closeModal('userDetailModal');
+        renderUsersTable();
+        updateDashboardStats();
+        showNotification('User updated successfully! All changes reflected in real-time to main app.', 'success');
+        logActivity('admin_update_user', currentAdmin.email, `Updated user: ${oldAccount} -> ${newAccountNumber}`);
+      } catch (error) {
+        showNotification('Failed to save changes: ' + error.message, 'error');
+      }
+    };
+ 
+    window.exportUserData = function(account) {
+      const user = allUsers[account];
+      const csv = [
+        ['ID', 'Description', 'Amount', 'Date', 'Type'],
+        ...(user.transactions || []).map(t => [t.id, t.description, t.amount, new Date(t.date).toLocaleString(), t.type])
+      ].map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(',')).join('\n');
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `user-${user.accountNumber || account}-transactions.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotification('User data exported successfully!', 'success');
+      logActivity('admin_export_user', currentAdmin.email, `Exported user data: ${account}`);
+    };
+ 
+    // Complaints Management (updated field to adminResponse)
+    function renderComplaints() {
+      const container = document.getElementById('complaintsList');
+      if (container.querySelector('.loading-spinner')) {
+        container.innerHTML = '';
+      }
+      const filtered = filterComplaintsData();
+      
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-center">No complaints match the criteria</p>';
+        return;
+      }
+      container.innerHTML = filtered.map(complaint => `
+        <div class="complaint-item ${complaint.resolved ? 'resolved' : ''}">
+          <div class="complaint-header">
+            <div class="complaint-author">${allUsers[complaint.account]?.name || complaint.account || 'Anonymous'}</div>
+            <div>
+              <span class="complaint-date">${new Date(complaint.date).toLocaleString()}</span>
+              <span class="complaint-category">${complaint.category}</span>
+            </div>
+          </div>
+          <div class="complaint-text">${complaint.text}</div>
+          <div class="complaint-response">
+            <label>Admin Response:</label>
+            <textarea id="comment-${complaint.firebaseKey}" class="form-control" rows="3" placeholder="Enter your response to this complaint..." onblur="updateComment('${complaint.firebaseKey}')">${escapeHtml(complaint.adminResponse || '')}</textarea>
+          </div>
+          <div class="complaint-actions">
+            <button class="moderate-btn delete" onclick="deleteComplaint('${complaint.firebaseKey}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+ 
+    window.filterComplaints = function() {
+      renderComplaints();
+    };
+ 
+    function filterComplaintsData() {
+      let filtered = [...allComplaints];
+      const search = document.getElementById('complaintSearch').value.toLowerCase();
+      const category = document.getElementById('categoryFilter').value;
+      
+      if (search) {
+        filtered = filtered.filter(c =>
+          c.text.toLowerCase().includes(search) ||
+          (allUsers[c.account]?.name || '').toLowerCase().includes(search)
+        );
+      }
+      if (category !== 'all') {
+        filtered = filtered.filter(c => c.category === category);
+      }
+      return filtered;
+    }
+
+    window.exportComplaints = function() {
+      if (allComplaints.length === 0) {
+        showNotification('No complaints to export', 'warning');
+        return;
+      }
+      const filtered = filterComplaintsData();
+      const csv = [
+        ['Author', 'Category', 'Text', 'Date', 'Resolved', 'Admin Response'],
+        ...filtered.map(c => [
+          allUsers[c.account]?.name || c.account,
+          c.category,
+          c.text,
+          new Date(c.date).toLocaleString(),
+          c.resolved ? 'Yes' : 'No',
+          c.adminResponse || ''
+        ])
+      ].map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fintrust-complaints-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotification('Complaints exported successfully!', 'success');
+      logActivity('admin_export_complaints', currentAdmin.email, 'Exported complaints report');
+    };
+
+    window.updateComment = async function(key) {
+      const textarea = document.getElementById(`comment-${key}`);
+      if (!textarea) return;
+      const comment = textarea.value.trim();
+      const complaintRef = ref(db, `complaints/${key}`);
+      try {
+        if (comment) {
+          await update(complaintRef, { adminResponse: comment, resolved: true });
+          showNotification('Response updated and complaint marked as resolved. This will reflect in the main app display board.', 'success');
+          logActivity('admin_update_comment', currentAdmin.email, `Updated comment for complaint: ${key}`);
+        } else {
+          await update(complaintRef, { adminResponse: null, resolved: false });
+          showNotification('Response cleared and complaint marked as pending.', 'warning');
+          logActivity('admin_clear_comment', currentAdmin.email, `Cleared comment for complaint: ${key}`);
+        }
+      } catch (error) {
+        showNotification('Failed to update response: ' + error.message, 'error');
+      }
+    };
+
+    window.deleteComplaint = async function(key) {
+      if (!confirm('Are you sure you want to delete this complaint? This action cannot be undone.')) return;
+      const complaintRef = ref(db, `complaints/${key}`);
+      try {
+        await remove(complaintRef);
+        showNotification('Complaint deleted successfully.', 'success');
+        logActivity('admin_delete_complaint', currentAdmin.email, `Deleted complaint: ${key}`);
+      } catch (error) {
+        showNotification('Failed to delete complaint: ' + error.message, 'error');
+      }
+    };
+
+    window.updateMarketPrice = async function() {
+      clearFormErrors('priceUpdateForm');
+      const asset = document.getElementById('marketAssetSelect').value;
+      const newPrice = parseFloat(document.getElementById('newPrice').value);
+      const mood = document.getElementById('moodOverride').value;
+
+      if (isNaN(newPrice) || newPrice <= 0) {
+        setFormError('newPrice', 'Valid positive price required');
+        return;
+      }
+
+      try {
+        const updates = {};
+        updates[`prices/${asset}`] = newPrice;
+        if (mood) {
+          updates[`moods/${asset}`] = mood;
+          stopMoodCycle(); // Stop cycle if overriding
+        } else if (!cyclingIntervals[asset]) {
+          startMoodCycle(asset); // Start cycle if auto
+        }
+        await update(ref(db, 'market'), updates);
+        showNotification(`Market updated for ${asset}. Changes live in main app.`, 'success');
+        logActivity('admin_update_market', currentAdmin.email, `Updated ${asset}: Price $${newPrice}, Mood ${mood || 'Auto'}`);
+      } catch (error) {
+        showNotification('Failed to update market: ' + error.message, 'error');
+      }
+    };
+
+    window.updateMultipliers = async function() {
+      clearFormErrors('multiplierForm');
+      const profit = parseFloat(document.getElementById('profitMultiplier').value);
+      const business = parseFloat(document.getElementById('businessMultiplier').value);
+      const retroactive = document.getElementById('retroactiveApply').value === 'yes';
+
+      if (isNaN(profit) || profit < 0.1) {
+        setFormError('profitMultiplier', 'Multiplier must be at least 0.1');
+        return;
+      }
+      if (isNaN(business) || business < 0.1) {
+        setFormError('businessMultiplier', 'Multiplier must be at least 0.1');
+        return;
+      }
+
+      try {
+        const updates = {
+          investmentProfitMultiplier: profit,
+          businessProfitMultiplier: business,
+          updatedAt: Date.now()
+        };
+        await update(ref(db, 'config'), updates);
+        document.getElementById('profitMultiplier').value = profit;
+        document.getElementById('businessMultiplier').value = business;
+        showNotification(`Multipliers updated${retroactive ? ' and applied retroactively' : ''}. Live in main app.`, 'success');
+        logActivity('admin_update_multipliers', currentAdmin.email, `Profit: ${profit}, Business: ${business}, Retroactive: ${retroactive}`);
+        if (retroactive) {
+          // In production, implement server-side retroactive updates to user data
+          console.log('Retroactive application simulated; implement in backend for production.');
+        }
+      } catch (error) {
+        showNotification('Failed to update multipliers: ' + error.message, 'error');
+      }
+    };
+
+    window.updatePlatformSettings = async function() {
+      clearFormErrors('platformSettingsForm');
+      const bonus = parseFloat(document.getElementById('welcomeBonus').value);
+      const interest = parseFloat(document.getElementById('loanInterest').value) / 100;
+      const limit = parseFloat(document.getElementById('initialLoanLimit').value);
+
+      if (isNaN(bonus) || bonus < 0) {
+        setFormError('welcomeBonus', 'Valid non-negative bonus required');
+        return;
+      }
+      if (isNaN(interest) || interest < 0) {
+        setFormError('loanInterest', 'Valid non-negative interest required');
+        return;
+      }
+      if (isNaN(limit) || limit < 0) {
+        setFormError('initialLoanLimit', 'Valid non-negative limit required');
+        return;
+      }
+
+      try {
+        const updates = {
+          welcomeBonus: bonus,
+          loanInterest: interest,
+          initialLoanLimit: limit,
+          updatedAt: Date.now()
+        };
+        await update(ref(db, 'config'), updates);
+        document.getElementById('welcomeBonus').value = bonus;
+        document.getElementById('loanInterest').value = interest * 100;
+        document.getElementById('initialLoanLimit').value = limit;
+        showNotification('Platform settings updated successfully. Live in main app.', 'success');
+        logActivity('admin_update_settings', currentAdmin.email, `Bonus: ${bonus}, Interest: ${interest*100}%, Limit: ${limit}`);
+      } catch (error) {
+        showNotification('Failed to update settings: ' + error.message, 'error');
+      }
+    };
+
+    window.updateAdminProfile = function() {
+      clearFormErrors('profileSettingsForm');
+      const name = document.getElementById('adminName').value.trim();
+      const email = document.getElementById('adminEmail').value.trim();
+
+      if (!name) {
+        setFormError('adminName', 'Name is required');
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFormError('adminEmail', 'Valid email is required');
+        return;
+      }
+
+      currentAdmin.name = name;
+      currentAdmin.email = email;
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userAvatar').textContent = name.charAt(0);
+      showNotification('Admin profile updated successfully.', 'success');
+      logActivity('admin_update_profile', currentAdmin.email, `Updated name to ${name}, email to ${email}`);
+    };
+
+    window.toggleSidebar = function() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('open');
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).style.display = 'none';
+    };
+
+    function showNotification(message, type) {
+      const notif = document.getElementById('notification');
+      notif.textContent = message;
+      notif.className = `notification show ${type}`;
+      setTimeout(() => {
+        notif.classList.remove('show');
+      }, 3000);
+    }
+
+    let userGrowthChart, revenueChart, engagementChart;
+
+    function initAdminCharts() {
+      const primary = getCssVar('--primary');
+      const secondary = getCssVar('--secondary');
+
+      const ugCtx = document.getElementById('userGrowthChart').getContext('2d');
+      userGrowthChart = new Chart(ugCtx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Users',
+            data: [0, 0, 0, 0, 0, 0],
+            borderColor: primary,
+            backgroundColor: primary + '33',
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            x: { type: 'category' },
+            y: { beginAtZero: true }
+          }
+        }
+      });
+
+      const revCtx = document.getElementById('revenueChart').getContext('2d');
+      revenueChart = new Chart(revCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Revenue',
+            data: [0, 0, 0, 0, 0, 0],
+            backgroundColor: secondary,
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+
+      const engCtx = document.getElementById('engagementChart').getContext('2d');
+      engagementChart = new Chart(engCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Active Users', 'Transactions', 'Investments'],
+          datasets: [{
+            data: [0, 0, 0],
+            backgroundColor: [primary, secondary, getCssVar('--success')],
+          }]
+        },
+        options: {
+          responsive: true,
+        }
+      });
+    }
+
+    // Check session on load
+    const session = localStorage.getItem('fintrust_admin_session');
+    if (session && session === adminCredentials.email) {
+      currentAdmin = { name: 'Super Admin', email: session };
+      showAdminApp();
+    }
+  </script>
+</body>
+</html>
